@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data:; script-src 'self'; frame-src file:;">
+<title>MD2PDF Studio</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">M<span>↓</span></div>
+      <div class="brand-text">
+        <h1>MD2PDF Studio</h1>
+        <p>Markdown 批量转 PDF</p>
+      </div>
+    </div>
+    <div class="top-status">
+      <span class="chip" id="engine-chip">引擎检测中…</span>
+      <span class="chip ghost" id="count-chip">0 个文件</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel files-panel">
+      <div class="panel-head">
+        <h2>文件</h2>
+        <div class="head-actions">
+          <button class="icon-btn" id="btn-add-files" title="添加文件 (Ctrl+O)">＋ 文件</button>
+          <button class="icon-btn" id="btn-add-folder" title="添加文件夹 (Ctrl+Shift+O)">＋ 文件夹</button>
+        </div>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+        </svg>
+        <p>拖入 Markdown 文件或文件夹</p>
+        <span>支持 .md · .markdown · .mdown · .mdx</span>
+      </div>
+
+      <div class="list-toolbar">
+        <label class="check"><input type="checkbox" id="check-all"><span>全选</span></label>
+        <span class="muted" id="selection-count">已选 0</span>
+        <button class="link-btn" id="btn-clear">清空</button>
+      </div>
+
+      <ul class="file-list" id="file-list"></ul>
+      <div class="empty-hint" id="file-empty">还没有文件。添加后勾选要转换的条目。</div>
+    </section>
+
+    <section class="panel preview-panel">
+      <div class="panel-head">
+        <div class="tabs">
+          <button class="tab active" data-tab="preview">预览</button>
+          <button class="tab" data-tab="log">日志</button>
+        </div>
+        <div class="head-actions">
+          <button class="icon-btn" id="btn-refresh" title="重新生成预览">刷新</button>
+          <button class="icon-btn" id="btn-open-pdf" title="用系统阅读器打开 PDF" disabled>打开 PDF</button>
+        </div>
+      </div>
+
+      <div class="preview-body" id="preview-wrap">
+        <div class="placeholder" id="preview-placeholder">
+          <div class="placeholder-art">A4</div>
+          <h3>选中左侧文件即可预览</h3>
+          <p>预览使用与导出完全相同的排版样式；封面、目录与正文一起显示。</p>
+        </div>
+        <iframe id="preview-frame" title="预览" hidden></iframe>
+        <div class="preview-loading" id="preview-loading" hidden><span class="spinner"></span> 正在排版…</div>
+      </div>
+
+      <div class="log-body" id="log-wrap" hidden>
+        <pre id="log-text"></pre>
+        <div class="log-actions">
+          <button class="icon-btn" id="btn-save-log">导出日志</button>
+          <button class="icon-btn" id="btn-clear-log">清空</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel options-panel">
+      <div class="panel-head"><h2>排版设置</h2></div>
+      <div class="opt-scroll">
+        <div class="group">
+          <div class="group-title">模板</div>
+          <div class="theme-grid" id="theme-grid">
+            <button class="theme-card" data-theme="zhengwen"><b>正文</b><span>衬线 · 首行缩进</span></button>
+            <button class="theme-card" data-theme="baogao"><b>报告</b><span>无衬线 · 紧凑</span></button>
+            <button class="theme-card" data-theme="lunwen"><b>论文</b><span>两端对齐 · 章起新页</span></button>
+            <button class="theme-card" data-theme="gzh"><b>公众号</b><span>宽松 · 强调色</span></button>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">页面</div>
+          <div class="field">
+            <label for="opt-pageSize">纸张</label>
+            <select id="opt-pageSize">
+              <option value="A4">A4 · 210 × 297 mm</option>
+              <option value="A5">A5 · 148 × 210 mm</option>
+              <option value="A3">A3 · 297 × 420 mm</option>
+              <option value="B5">B5 · 176 × 250 mm</option>
+              <option value="Letter">Letter · 8.5 × 11 in</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="opt-margin">页边距 <em id="margin-val">20 mm</em></label>
+            <input type="range" id="opt-margin" min="8" max="40" step="1">
+          </div>
+          <div class="field two">
+            <label><span>字号</span><span class="measure"><input type="number" id="opt-fontSize" min="8" max="20" step="0.5"><span class="unit">pt</span></span></label>
+            <label><span>行距</span><span class="measure"><input type="number" id="opt-lineHeight" min="1.2" max="2.6" step="0.05"></span></label>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">内容</div>
+          <label class="switch-row"><span>封面页</span><input type="checkbox" id="opt-cover"></label>
+          <label class="switch-row"><span>自动目录（含页码）</span><input type="checkbox" id="opt-toc"></label>
+          <label class="switch-row"><span>页脚页码</span><input type="checkbox" id="opt-pageNumbers"></label>
+          <label class="switch-row"><span>章节自动编号</span><input type="checkbox" id="opt-numberedHeadings"></label>
+        </div>
+
+        <div class="group">
+          <div class="group-title">引擎</div>
+          <div class="field">
+            <select id="opt-engine">
+              <option value="auto">自动 · Chromium 模板</option>
+              <option value="chromium">Chromium（模板完整生效）</option>
+              <option value="latex">LaTeX（论文排版）</option>
+            </select>
+          </div>
+          <p class="hint" id="latex-hint">正在检测 LaTeX 环境…</p>
+          <details class="engine-paths">
+            <summary>自定义引擎路径</summary>
+            <label class="path-field">pandoc<input type="text" id="opt-pandocPath" spellcheck="false" placeholder="留空则用便携版 / PATH"></label>
+            <label class="path-field">tectonic<input type="text" id="opt-tectonicPath" spellcheck="false" placeholder="留空则用便携版 / PATH"></label>
+            <p class="hint">网络拉不动 GitHub 时，可手动下载 pandoc / tectonic 后把可执行文件路径填这里。</p>
+          </details>
+          <div class="row">
+            <button class="btn small" id="btn-latex-install">安装 LaTeX 引擎</button>
+          </div>
+          <div class="mini-progress" id="latex-progress" hidden><div id="latex-progress-fill"></div></div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">输出</div>
+          <div class="outdir-row">
+            <input type="text" id="opt-outDir" readonly placeholder="同目录下的 pdf 文件夹">
+            <button class="btn small" id="btn-outdir">选择</button>
+          </div>
+          <label class="switch-row"><span>覆盖已有 PDF</span><input type="checkbox" id="opt-overwrite"></label>
+          <div class="field">
+            <label for="opt-concurrency">并发转换</label>
+            <select id="opt-concurrency">
+              <option value="1">1 个</option>
+              <option value="2">2 个</option>
+              <option value="3">3 个</option>
+              <option value="4">4 个</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="actionbar">
+    <div class="action-left">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-text">准备就绪</span>
+    </div>
+    <div class="action-center">
+      <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+      <span class="progress-text" id="progress-text">0 / 0</span>
+    </div>
+    <div class="action-right">
+      <button class="btn ghost" id="btn-cancel" disabled>停止</button>
+      <button class="btn primary" id="btn-start" disabled>开始转换</button>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

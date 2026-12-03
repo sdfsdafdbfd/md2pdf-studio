@@ -1,0 +1,16 @@
+# 依赖与构建缓存
+node_modules/
+.npm-cache/
+.electron-cache/
+.tmp/
+dist/
+
+# 打包用的二进制与 TeX 热缓存（体积大，走 Release 附件，不进仓库）
+vendor-bin/
+
+# 由 npm run prepare-assets 从 node_modules 复制出来的前端资源
+assets/vendor/
+
+# 系统杂项
+.DS_Store
+*.log

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MD2PDF Studio
+Comment=批量把 Markdown 转成排版好的 PDF
+Exec=%h/md2pdf-studio/bin/md2pdf-studio.sh
+Icon=utilities-terminal
+Terminal=false
+Categories=Office;Utility;

@@ -1,0 +1,47 @@
+appId: com.md2pdf.studio
+productName: MD2PDF Studio
+copyright: MIT
+
+# 直接用本地已下载的 Electron，避免联网重复拉取
+electronDist: node_modules/electron/dist
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - "**/*"
+  - "!.tmp/**"
+  - "!vendor-bin/**"
+  - "!docs/**"
+  - "!dist/**"
+  - "!bin/**"
+  - "!build/**"
+  - "!.npm-cache/**"
+  - "!.electron-cache/**"
+  - "!scripts/selfcheck.js"
+  - "!scripts/prepare-assets.js"
+  - "!electron-builder.yml"
+  - "!md2pdf-studio.desktop"
+  - "!README.md"
+
+extraResources:
+  - from: vendor-bin/pandoc-3.14/bin/pandoc
+    to: bin/pandoc
+  - from: vendor-bin/tectonic
+    to: bin/tectonic
+  - from: vendor-bin/tectonic-cache
+    to: tectonic-cache
+  - from: scripts/extract-pages.js
+    to: scripts/extract-pages.js
+
+linux:
+  target:
+    - AppImage
+  category: Office
+  icon: build/icon.png
+  executableName: md2pdf-studio
+  artifactName: MD2PDF-Studio-${version}-${arch}.AppImage
+
+appImage:
+  artifactName: MD2PDF-Studio-${version}-${arch}.AppImage
