@@ -4,6 +4,18 @@
 
 ![界面](docs/screenshot.png)
 
+## 下载
+
+不想自己构建的话，直接下打包好的 AppImage（Linux x86_64，内置 Electron、pandoc 3.14、tectonic 0.15.0 与 TeX 热缓存，开箱即用）：
+
+**[MD2PDF-Studio-1.0.0-x86_64.AppImage](https://github.com/sdfsdafdbfd/md2pdf-studio/releases/latest)** · 269MB · [全部版本](https://github.com/sdfsdafdbfd/md2pdf-studio/releases)
+
+```bash
+chmod +x MD2PDF-Studio-1.0.0-x86_64.AppImage
+./MD2PDF-Studio-1.0.0-x86_64.AppImage                              # 有 FUSE2
+./MD2PDF-Studio-1.0.0-x86_64.AppImage --appimage-extract-and-run    # 无 FUSE2
+```
+
 ## 功能
 
 - **拖拽 / 文件夹递归批量**：整个目录拖进来，按目录结构输出；同名自动去重
