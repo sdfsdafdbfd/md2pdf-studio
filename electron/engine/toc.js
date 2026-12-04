@@ -1,7 +1,10 @@
 'use strict'
 
 const fs = require('fs')
-const { app } = require('electron')
+// 这个模块也会被 ELECTRON_RUN_AS_NODE 的子进程加载，那里没有 electron 运行时，
+// 直接 require('electron') 会抛 MODULE_NOT_FOUND —— 拿不到就当非打包态。
+let app = null
+try { ({ app } = require('electron')) } catch (_) { app = null }
 const path = require('path')
 const { pathToFileURL } = require('url')
 
@@ -116,13 +119,15 @@ async function resolveHeadingPagesInChild (pdfPath, headings, { tmpDir, timeoutM
   fsSync.writeFileSync(headingsPath, JSON.stringify(headings.map((h) => ({ id: h.id, text: h.text, plain: h.plain }))), 'utf8')
 
   // 打包后脚本随 extraResources 落到 resources/scripts（asar 里 ELECTRON_RUN_AS_NODE 读不到）
-  const script = app.isPackaged
+  const script = app && app.isPackaged
     ? path.join(process.resourcesPath, 'scripts', 'extract-pages.js')
     : path.join(__dirname, '..', '..', 'scripts', 'extract-pages.js')
+  // 脚本在 resources/scripts 里 require 不到 asar 内的 engine/toc，显式把绝对路径传过去
+  const tocModulePath = path.join(__dirname, 'toc.js')
   const result = await new Promise((resolve, reject) => {
     execFile(
       process.execPath,
-      [script, pdfPath, headingsPath],
+      [script, pdfPath, headingsPath, tocModulePath],
       {
         env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
         timeout: timeoutMs,

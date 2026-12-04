@@ -7,11 +7,13 @@
  * 主进程里 printToPDF 之后再调用 pdfjs 会让进程静默崩溃，
  * 因此这一步必须隔离在子进程（ELECTRON_RUN_AS_NODE=1）里跑。
  *
- * 用法：node scripts/extract-pages.js <pdf 路径> <标题 JSON 路径>
+ * 用法：node scripts/extract-pages.js <pdf 路径> <标题 JSON 路径> [toc 模块路径]
  */
 
 const fs = require('fs')
-const toc = require('../electron/engine/toc')
+// 开发态直接按相对路径找；打包态脚本在 resources/scripts，而 toc 在 asar 里，
+// 主进程会把绝对路径作为第 4 个参数传进来。
+const toc = require(process.argv[4] || '../electron/engine/toc')
 
 async function main () {
   const pdfPath = process.argv[2]
