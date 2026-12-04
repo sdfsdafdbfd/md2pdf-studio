@@ -2,6 +2,7 @@
 
 const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron')
 const path = require('path')
+const os = require('os')
 const fs = require('fs')
 const fsp = require('fs/promises')
 
@@ -170,6 +171,15 @@ function buildMenu () {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }
 
+// 把用户手填的 ~ / 相对路径展开成绝对路径（手填导出目录、编辑器打开文件都走这里）
+function expandUser (p) {
+  const v = String(p || '').trim()
+  if (!v) return ''
+  if (v === '~') return os.homedir()
+  if (v.startsWith('~/')) return path.join(os.homedir(), v.slice(2))
+  return path.resolve(v)
+}
+
 function createWindow () {
   mainWindow = new BrowserWindow({
     width: 1400,
@@ -270,9 +280,12 @@ function registerIpc () {
 
   ipcMain.handle('scan:paths', async (_e, paths) => scanPaths(paths))
 
-  ipcMain.handle('dialog:out-dir', async () => {
+  ipcMain.handle('dialog:out-dir', async (_e, defaultPath) => {
+    // 自动化测试用：跳过真实对话框，直接返回指定目录
+    if (process.env.MD2PDF_ASK_TEST_DIR) return process.env.MD2PDF_ASK_TEST_DIR
     const res = await dialog.showOpenDialog(mainWindow, {
-      title: '选择 PDF 输出目录',
+      title: '选择 PDF 导出目录',
+      defaultPath: defaultPath || app.getPath('documents'),
       properties: ['openDirectory', 'createDirectory']
     })
     if (res.canceled || !res.filePaths.length) return null
@@ -300,7 +313,7 @@ function registerIpc () {
       return { started: false, error: '已有任务在转换中' }
     }
     const options = Object.assign({}, settings.get(), payload.options || {})
-    const outDir = payload.outDir || options.outDir
+    const outDir = expandUser(payload.outDir || options.outDir)
     if (!outDir) return { started: false, error: '请先选择输出目录' }
     fsp.mkdir(outDir, { recursive: true }).catch(() => {})
     runner.start({ items: payload.items || [], options, outDir }).catch((err) => {

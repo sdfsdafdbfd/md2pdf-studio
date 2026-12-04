@@ -147,11 +147,17 @@
         </div>
 
         <div class="group">
-          <div class="group-title">输出</div>
+          <div class="group-title">导出目录</div>
           <div class="outdir-row">
-            <input type="text" id="opt-outDir" readonly placeholder="同目录下的 pdf 文件夹">
+            <input type="text" id="opt-outDir" spellcheck="false" list="recent-outdirs" placeholder="留空则用源文件旁的 pdf 文件夹">
             <button class="btn small" id="btn-outdir">选择</button>
           </div>
+          <datalist id="recent-outdirs"></datalist>
+          <div class="row outdir-actions">
+            <button class="btn small ghost" id="btn-open-out" disabled>打开目录</button>
+            <span class="hint" id="outdir-hint">可直接输入或粘贴路径，支持 ~</span>
+          </div>
+          <label class="switch-row"><span>每次转换前询问目录</span><input type="checkbox" id="opt-askOutDir"></label>
           <label class="switch-row"><span>覆盖已有 PDF</span><input type="checkbox" id="opt-overwrite"></label>
           <div class="field">
             <label for="opt-concurrency">并发转换</label>
@@ -171,6 +177,10 @@
     <div class="action-left">
       <span class="status-dot" id="status-dot"></span>
       <span id="status-text">准备就绪</span>
+      <button class="out-chip unset" id="out-chip-btn" title="点击选择导出目录">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5h5l1.6 2h8.4v7.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z"/></svg>
+        <span id="out-chip">导出：未设置</span>
+      </button>
     </div>
     <div class="action-center">
       <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>

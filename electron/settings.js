@@ -21,6 +21,8 @@ const DEFAULTS = {
   concurrency: 2,
   outDir: '',
   overwrite: true,
+  askOutDir: false,
+  recentOutDirs: [],
   numberedHeadings: false,
   pandocPath: '',
   tectonicPath: '',

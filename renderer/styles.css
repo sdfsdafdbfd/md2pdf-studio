@@ -604,3 +604,29 @@ input[type="range"]::-webkit-slider-thumb {
 .engine-paths[open] summary::before { transform: rotate(90deg); }
 .path-field { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
 .path-field input { font-size: 11.5px; font-family: ui-monospace, "Noto Sans Mono", monospace; }
+
+/* ---------- 导出目录 ---------- */
+.outdir-row input[list] { color: var(--ink); cursor: text; }
+.outdir-actions { align-items: center; gap: 8px; margin: 2px 0 8px; }
+.outdir-actions .hint { font-size: 10.5px; color: var(--muted); }
+
+.out-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  margin-left: 14px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.out-chip svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; flex: none; }
+.out-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.out-chip:hover { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+.out-chip.unset { color: var(--muted); border-style: dashed; }

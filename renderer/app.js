@@ -313,6 +313,9 @@ function initControls () {
   $('#opt-pandocPath').value = s.pandocPath || ''
   $('#opt-tectonicPath').value = s.tectonicPath || ''
   $('#opt-outDir').value = s.outDir || ''
+  $('#opt-askOutDir').checked = !!s.askOutDir
+  renderRecentDirs()
+  updateOutChip()
   $('#opt-overwrite').checked = !!s.overwrite
   $('#opt-concurrency').value = String(s.concurrency)
 }
@@ -384,13 +387,17 @@ function bindControls () {
     changed(false)
   })
 
-  $('#btn-outdir').addEventListener('click', async () => {
-    const dir = await api.chooseOutDir()
-    if (dir) {
-      state.settings.outDir = dir
-      $('#opt-outDir').value = dir
-      changed(false)
-    }
+  $('#btn-outdir').addEventListener('click', pickOutDir)
+  $('#out-chip-btn').addEventListener('click', pickOutDir)
+  $('#btn-open-out').addEventListener('click', () => {
+    if (state.settings.outDir) api.openPath(state.settings.outDir)
+  })
+  $('#opt-outDir').addEventListener('change', (e) => {
+    setOutDir(e.target.value, false)
+  })
+  $('#opt-askOutDir').addEventListener('change', (e) => {
+    state.settings.askOutDir = e.target.checked
+    changed(false)
   })
 
   $('#btn-latex-install').addEventListener('click', installLatex)
@@ -495,8 +502,7 @@ async function addPaths (paths) {
   }
   if (!state.root) state.root = res.root || ''
   if (!state.settings.outDir && res.suggestedOutDir) {
-    state.settings.outDir = res.suggestedOutDir
-    $('#opt-outDir').value = res.suggestedOutDir
+    setOutDir(res.suggestedOutDir, true)
     persist()
   }
   renderFiles()
@@ -509,6 +515,55 @@ async function addPaths (paths) {
   }
 }
 
+/* ---------------- 导出目录 ---------------- */
+function shortDir (p) {
+  if (!p) return '导出：未设置'
+  const clean = p.replace(/[\\/]+$/, '')
+  const base = clean.split(/[\\/]/).pop() || clean
+  return `导出：${base}`
+}
+
+function updateOutChip () {
+  const chip = $('#out-chip')
+  const btn = $('#out-chip-btn')
+  if (!chip || !btn) return
+  chip.textContent = shortDir(state.settings.outDir)
+  btn.title = state.settings.outDir || '点击选择导出目录'
+  btn.classList.toggle('unset', !state.settings.outDir)
+  const open = $('#btn-open-out')
+  if (open) open.disabled = !state.settings.outDir
+}
+
+function renderRecentDirs () {
+  const list = $('#recent-outdirs')
+  if (!list) return
+  list.innerHTML = ''
+  ;(state.settings.recentOutDirs || []).forEach((dir) => {
+    const opt = document.createElement('option')
+    opt.value = dir
+    list.appendChild(opt)
+  })
+}
+
+function setOutDir (raw, quiet) {
+  const dir = String(raw || '').trim().replace(/[\\/]+$/, '') || ''
+  state.settings.outDir = dir
+  const input = $('#opt-outDir')
+  if (input && input.value !== dir) input.value = dir
+  if (dir) {
+    const recent = [dir].concat((state.settings.recentOutDirs || []).filter((d) => d !== dir)).slice(0, 6)
+    state.settings.recentOutDirs = recent
+    renderRecentDirs()
+  }
+  updateOutChip()
+  if (!quiet) changed(false)
+}
+
+async function pickOutDir () {
+  const dir = await api.chooseOutDir(state.settings.outDir || '')
+  if (dir) setOutDir(dir)
+}
+
 async function start () {
   if (state.running) return
   const items = state.items.filter((it) => it.checked)
@@ -516,15 +571,13 @@ async function start () {
     toast('请先勾选要转换的文件')
     return
   }
-  if (!state.settings.outDir) {
-    const dir = await api.chooseOutDir()
+  if (!state.settings.outDir || state.settings.askOutDir) {
+    const dir = await api.chooseOutDir(state.settings.outDir || '')
     if (!dir) {
-      toast('需要先选择输出目录')
+      toast(state.settings.outDir ? '已取消转换' : '需要先选择导出目录')
       return
     }
-    state.settings.outDir = dir
-    $('#opt-outDir').value = dir
-    persist()
+    setOutDir(dir)
   }
 
   items.forEach((it) => {

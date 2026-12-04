@@ -1,6 +1,6 @@
 {
   "name": "md2pdf-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "批量把 Markdown 转成排版好的 PDF 的桌面工具（Electron + Chromium/LaTeX 双引擎）",
   "main": "electron/main.js",
   "private": true,
